@@ -48,7 +48,7 @@
     "globals": "^17.14.0",
     "prettier": "^3.10.1",
     "vite": "^8.4.0",
-    "vite-plugin-checker": "^0.14.5"
+    "vite-plugin-checker": "^1.1.0"
   },
   "overrides": {
     "@grpc/grpc-js": "^1.14.7"
