@@ -47,7 +47,7 @@ test('Produção: navegação financeira, ícones e edição não salva em deskt
       await expect(field).toHaveValue(String(original+1));
       // Simula a liberdade de edição e cancela; nunca grava em escola real.
       await form.getByRole('button',{name:'Cancelar',exact:true}).click();
-      await expect(row).toHaveText(prior);
+      // O innerText preserva quebras visuais; o matcher toHaveText normaliza\n      // espaços e produz falso negativo apesar de o registro não mudar.\n      await expect.poll(() => row.innerText()).toBe(prior);
 
       await attendances.click();
       await expect(attendances).toHaveAttribute('aria-selected','true');
