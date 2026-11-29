@@ -14,6 +14,7 @@ if(currentBranch && currentBranch!==targetBranch) {
 const today='2026-11-29';
 const manifestPath='package.json';
 const original=JSON.parse(fs.readFileSync(manifestPath,'utf8'));
+const baselineManifest=structuredClone(original);
 const parseVersion=v=>{
   const match=String(v||'').match(/^(\d+)\.(\d+)\.(\d+)$/);
   return match?match.slice(1).map(Number):null;
@@ -112,21 +113,19 @@ run('npm',['audit','fix','--ignore-scripts','--fund=false'],{allowed:[0,1],timeo
 // npm audit fix (sem force) pode ajustar transitivas; recusar troca de major.
 const finalManifest=JSON.parse(fs.readFileSync(manifestPath,'utf8'));
 for(const section of ['dependencies','devDependencies']){
-  for(const [name,start] of Object.entries(JSON.parse(fs.readFileSync('package-lock.json','utf8')).packages[''][''+section]||{})){
-    // Checagem detalhada no laço seguinte.
-    void start;
-    void name;
+  const initialNames=Object.keys(baselineManifest[section]||{}).sort();
+  const resultNames=Object.keys(finalManifest[section]||{}).sort();
+  if(JSON.stringify(initialNames)!==JSON.stringify(resultNames)){
+    throw new Error('Mudança inesperada do conjunto de dependências diretas em '+section);
   }
-  for(const [name,oldRange] of Object.entries((JSON.parse(fs.readFileSync(manifestPath,'utf8'))[section])||{})){
-    const old=JSON.parse(fs.readFileSync('package-lock.json','utf8')).packages[''][section]?.[name];
-    if(!old) throw new Error('Dependência desapareceu do lock: '+name);
-    const oldMajor=parseVersion(oldRange.replace(/^[^\d]*/,''))?.[0];
-    const expectedMajor=parseVersion(JSON.parse(fs.readFileSync('package-lock.json','utf8')).packages[''][section]?.[name]?.replace(/^[^\d]*/,''))?.[0];
-    if(oldMajor!==expectedMajor) throw new Error('Versão principal divergente: '+name);
-  }
-  for(const [name,oldRange] of Object.entries(JSON.parse(fs.readFileSync('package-lock.json','utf8')).packages[''][section]||{})){
-    if(!finalManifest[section]?.[name]) throw new Error('Manifesto alterado inesperadamente: '+name);
-    void oldRange;
+  for(const name of initialNames){
+    const previous=baselineManifest[section][name].replace(/^[^\d]*/,'');
+    const current=finalManifest[section][name].replace(/^[^\d]*/,'');
+    const previousMajor=parseVersion(previous)?.[0];
+    const currentMajor=parseVersion(current)?.[0];
+    if(previousMajor===undefined||previousMajor!==currentMajor) {
+      throw new Error('Atualização insegura de versão principal em '+name+' ('+previous+' => '+current+')');
+    }
   }
 }
 run('npm',['ci','--no-audit','--no-fund'],{timeout:240000});
