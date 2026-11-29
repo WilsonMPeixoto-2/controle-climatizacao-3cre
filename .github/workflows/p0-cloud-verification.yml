@@ -36,7 +36,7 @@ jobs:
         run: node scripts/verify-p0-cloud.mjs
       - name: Preservar apenas evidência sintética
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: p0-cloud-gop-clima
           path: test-results/p0-cloud/p0-proof.json

@@ -47,7 +47,7 @@ jobs:
         run: npx playwright test --config playwright.cloud.config.js
       - name: Guardar evidências e falhas
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: gop-cloud-planning-live
           path: |
