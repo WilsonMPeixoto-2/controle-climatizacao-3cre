@@ -308,3 +308,36 @@ textarea.form-control,
     transition: none;
   }
 }
+
+/* Em 4K, preservar a escala já prevista nos tokens da interface. */
+@media (min-width: 2560px) {
+  .sidebar-item {
+    font-size: var(--text-sm);
+  }
+  .sidebar-nav-label,
+  .section-eyebrow,
+  .finance-evidence-kicker,
+  .form-label,
+  .form-group > label,
+  .finance-scope .form-group > label,
+  .planning-editor-search,
+  .planning-editor-fields label,
+  .finance-related-section > summary small,
+  .planning-editor-row-main small,
+  .planning-editor-hint,
+  .planning-editor-status {
+    font-size: var(--text-xs);
+  }
+  .main-content :is(.section-subtitle, .finance-hint, .header-subtitle),
+  .finance-evidence-header p,
+  .planning-editor-head p,
+  .finance-evidence-numbers > span {
+    font-size: var(--text-sm);
+  }
+  .form-control,
+  .planning-editor-fields :is(input, select, textarea),
+  .finance-tab-list button,
+  .finance-related-section > summary {
+    font-size: var(--text-base);
+  }
+}
