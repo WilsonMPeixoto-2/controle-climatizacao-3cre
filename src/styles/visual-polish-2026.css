@@ -1,0 +1,310 @@
+/*
+ * GOP Clima · Consolidação visual 2026
+ * Melhorias de leitura e navegação. Não altera dados, cálculos ou permissões.
+ * Preserva a identidade Outfit + Inter, as cores semânticas e o tema escuro.
+ */
+.main-content {
+  font-family: var(--font-text);
+  line-height: 1.58;
+}
+.main-content :is(h1, h2, h3, h4, h5),
+.section-title,
+.form-section-title {
+  font-family: var(--font-display);
+  letter-spacing: -0.022em;
+  text-wrap: pretty;
+}
+.main-content :is(p, .section-subtitle, .finance-hint) {
+  line-height: 1.62;
+}
+.main-content :is(.section-subtitle, .finance-hint, .header-subtitle) {
+  font-size: 14px;
+}
+.sidebar-nav-label {
+  font-size: 12px;
+  letter-spacing: 0.075em;
+}
+.sidebar-item {
+  font-size: 14px;
+  line-height: 1.45;
+  letter-spacing: -0.005em;
+  padding-inline: 10px;
+  gap: 8px;
+}
+.form-label,
+.form-group > label,
+.finance-scope .form-group > label,
+.planning-editor-search,
+.planning-editor-fields label {
+  font-family: var(--font-text);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+.form-section-title {
+  font-size: clamp(14px, 1vw, 16px);
+  line-height: 1.4;
+  letter-spacing: 0.035em;
+  text-transform: none;
+}
+.form-control,
+.planning-editor-fields :is(input, select, textarea) {
+  min-height: 44px;
+  border-radius: 10px;
+  font-family: var(--font-text);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+textarea.form-control,
+.planning-editor-fields textarea {
+  min-height: 96px;
+  line-height: 1.58;
+  resize: vertical;
+}
+.main-content :is(input, select, textarea):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  box-shadow: var(--ring);
+}
+.main-content input::placeholder,
+.main-content textarea::placeholder {
+  font-weight: 450;
+  opacity: 0.9 !important;
+}
+.main-content .btn {
+  min-height: 42px;
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+}
+.main-content .btn:focus-visible,
+.sidebar-mobile-toggle:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+.section-eyebrow,
+.finance-evidence-kicker {
+  font-size: 12px;
+  letter-spacing: 0.065em;
+}
+.surface-card,
+.finance-evidence,
+.finance-evidence-block,
+.finance-evidence-history {
+  border-color: var(--hairline);
+}
+.finance-evidence-header h3 {
+  line-height: 1.3;
+}
+.finance-evidence-header p,
+.planning-editor-head p {
+  font-size: 14px;
+  line-height: 1.62;
+  max-width: 76ch;
+}
+.finance-evidence-numbers > span,
+.planning-editor-row-main small,
+.planning-editor-hint,
+.planning-editor-status {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.planning-editor-row-main strong {
+  font-size: 14px;
+}
+.finance-evidence-month > small {
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+.finance-evidence-month > b {
+  font-size: 13px;
+}
+
+/* Abas e cartões da Gestão Financeira */
+.finance-tab-list {
+  gap: 6px;
+  border-bottom: 1px solid var(--hairline);
+}
+.finance-tab-list button {
+  min-height: 48px;
+  padding: 12px 18px;
+  border-radius: 10px 10px 0 0;
+  font-family: var(--font-text);
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.35;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+.finance-tab-list button:hover {
+  background: color-mix(in srgb, var(--primary) 5%, var(--surface-2));
+  color: var(--text-main);
+}
+.finance-tab-list button[aria-selected='true'] {
+  background: color-mix(in srgb, var(--primary) 9%, var(--surface-2));
+}
+.finance-tab-list button:focus-visible,
+.finance-related-section > summary:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.finance-scope {
+  gap: 14px;
+  padding: clamp(16px, 1.75vw, 22px);
+}
+.finance-related-section > summary {
+  min-height: 52px;
+  padding: 12px 18px;
+  font-size: 15px;
+  line-height: 1.5;
+  gap: 10px;
+}
+.finance-related-section > summary small {
+  font-size: 13px;
+  line-height: 1.5;
+  margin-inline-start: 4px;
+}
+.finance-evidence-chip {
+  font-size: 12px;
+  letter-spacing: 0.015em;
+}
+.finance-evidence-numbers > span {
+  padding: 8px 10px;
+  border-radius: 9px;
+}
+
+/* Navegação compacta; desktop permanece intocado. */
+.sidebar-mobile-toggle {
+  display: none;
+}
+@media (max-width: 768px) {
+  .sidebar {
+    padding: 12px 14px !important;
+    display: grid;
+    gap: 9px;
+  }
+  .sidebar-brand {
+    min-height: 42px;
+    padding: 0 !important;
+    margin: 0 !important;
+    align-items: center;
+  }
+  .sidebar-logo {
+    width: 42px;
+    height: 42px;
+  }
+  .sidebar-brand-text {
+    font-size: 18px;
+  }
+  .sidebar-mobile-toggle {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 46px;
+    padding: 10px 12px;
+    width: 100%;
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    background: var(--surface-2);
+    color: var(--text-main);
+    font: 650 13px/1.4 var(--font-text);
+    cursor: pointer;
+    text-align: left;
+    box-shadow: var(--shadow-sm);
+  }
+  .sidebar-mobile-toggle > svg {
+    flex: none;
+    color: var(--primary);
+  }
+  .sidebar-mobile-toggle > svg:last-child {
+    margin-left: auto;
+    transition: transform 160ms ease;
+  }
+  .sidebar-mobile-toggle > svg.is-rotated {
+    transform: rotate(180deg);
+  }
+  .sidebar-mobile-label {
+    color: var(--text-muted);
+  }
+  .sidebar-mobile-current {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-weight: 750;
+  }
+  .sidebar-navigation:not(.is-mobile-open) {
+    display: none !important;
+  }
+  .sidebar-navigation.is-mobile-open {
+    display: block;
+    width: 100%;
+    flex: none !important;
+  }
+  .sidebar-navigation .sidebar-menu {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    padding: 4px 0 2px;
+  }
+  .sidebar-menu > li {
+    min-width: 0;
+  }
+  .sidebar-navigation .sidebar-item {
+    width: 100%;
+    min-height: 44px;
+    padding: 9px 10px;
+    font-size: 12.75px;
+    font-weight: 650;
+    line-height: 1.35;
+    justify-content: flex-start;
+    text-align: left;
+  }
+  .sidebar-item > svg {
+    flex: none;
+  }
+  .main-content {
+    padding-top: 18px !important;
+  }
+  .main-header {
+    margin-bottom: 16px !important;
+  }
+  .form-label,
+  .form-group > label {
+    font-size: 13.5px;
+  }
+  .form-control,
+  .planning-editor-fields :is(input, select, textarea) {
+    min-height: 46px;
+    font-size: 16px;
+  }
+  .main-content .btn {
+    min-height: 44px;
+  }
+  .finance-tab-list button {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 12px 8px;
+    font-size: 14px;
+  }
+  .finance-scope {
+    padding: 14px;
+    gap: 12px;
+  }
+  .finance-related-section > summary {
+    min-height: 50px;
+    padding: 12px;
+    font-size: 14px;
+  }
+  .finance-related-section > summary small {
+    font-size: 12.5px;
+    max-width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-mobile-toggle > svg:last-child,
+  .finance-tab-list button {
+    transition: none;
+  }
+}
