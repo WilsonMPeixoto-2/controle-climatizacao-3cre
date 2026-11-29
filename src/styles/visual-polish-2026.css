@@ -341,3 +341,9 @@ textarea.form-control,
     font-size: var(--text-base);
   }
 }
+
+/* Campos de programação: preservar o mínimo de 14px também no desktop. */
+.visit-board-editor label {
+  font-size: max(14px, var(--text-sm));
+  line-height: 1.5;
+}
