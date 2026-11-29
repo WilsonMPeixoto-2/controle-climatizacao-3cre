@@ -4,7 +4,7 @@ import { defineConfig, devices } from '@playwright/test';
 // Este arquivo NÃO é carregado pelo CI de regressão habitual.
 export default defineConfig({
   testDir:'./e2e',
-  testMatch:'cloud-planning-live.spec.js',
+  testMatch:['cloud-planning-live.spec.js','cloud-financial-readonly.spec.js'],
   fullyParallel:false,
   workers:1,
   retries:0,

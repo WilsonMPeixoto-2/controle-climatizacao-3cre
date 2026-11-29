@@ -1,4 +1,4 @@
-name: Cloud planning smoke (site real)
+name: Cloud planning and financial smoke (site real)
 
 on:
   push:
@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/cloud-planning-live.yml'
       - 'e2e/cloud-planning-live.spec.js'
+      - 'e2e/cloud-financial-readonly.spec.js'
       - 'playwright.cloud.config.js'
   workflow_dispatch:
 
@@ -18,7 +19,7 @@ concurrency:
 
 jobs:
   verify-live-planning:
-    name: Testar planejamento compartilhado no domínio oficial
+    name: Verificar planejamento e interface financeira no domínio oficial
     if: github.repository == 'WilsonMPeixoto-2/controle-climatizacao-3cre'
     runs-on: ubuntu-latest
     timeout-minutes: 12
@@ -41,7 +42,7 @@ jobs:
           set -euo pipefail
           status=$(curl --location --silent --output /dev/null --write-out "%{http_code}" --max-time 30 https://controle-climatizacao-3cre.vercel.app/)
           test "$status" = "200" || { echo "::error::Site de produção retornou $status"; exit 1; }
-      - name: Gravar, sincronizar e arquivar teste sintético (sem credencial administrativa)
+      - name: Testar planejamento sintético e integração visual sem escritas reais
         env:
           CI: 'true'
         run: npx playwright test --config playwright.cloud.config.js
