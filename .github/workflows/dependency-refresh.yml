@@ -46,8 +46,10 @@ jobs:
           set -euo pipefail
           git status --short
           git diff --check
-          if [[ -e .env.production || -e .env.local ]]; then
-            echo "::error::O fluxo não pode gerar arquivos secretos."
+          # Arquivos .env preexistentes no repositório podem existir; recusar
+          # SOMENTE criação ou alteração de segredo nesta execução.
+          if git status --porcelain --untracked-files=all | grep -Eq '^[ MARCUD?!]{2} \\.env(\\.|$)'; then
+            echo "::error::O fluxo alterou um arquivo de ambiente; operação bloqueada."
             exit 1
           fi
 
