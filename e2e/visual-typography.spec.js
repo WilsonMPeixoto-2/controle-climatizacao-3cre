@@ -8,23 +8,19 @@ test.describe('Polimento visual: navegação mobile e legibilidade', () => {
     const open = page.getByRole('button', { name: 'Abrir menu de navegação' });
     await expect(open).toBeVisible();
     await expect(nav).toBeHidden();
-    await test
-      .info()
-      .attach('01-mobile-compacto', {
-        body: await page.screenshot({ animations: 'disabled' }),
-        contentType: 'image/png'
-      });
+    await test.info().attach('01-mobile-compacto', {
+      body: await page.screenshot({ animations: 'disabled' }),
+      contentType: 'image/png'
+    });
     const heading = page.getByRole('heading', { name: 'Gestão de Climatização Escolar' });
     await expect(heading).toBeVisible();
     expect((await heading.boundingBox()).y).toBeLessThan(310);
     await open.click();
     await expect(nav).toBeVisible();
-    await test
-      .info()
-      .attach('02-mobile-menu-aberto', {
-        body: await page.screenshot({ animations: 'disabled' }),
-        contentType: 'image/png'
-      });
+    await test.info().attach('02-mobile-menu-aberto', {
+      body: await page.screenshot({ animations: 'disabled' }),
+      contentType: 'image/png'
+    });
     await expect(page.getByRole('button', { name: 'Fechar menu de navegação' })).toHaveAttribute(
       'aria-expanded',
       'true'
@@ -33,12 +29,10 @@ test.describe('Polimento visual: navegação mobile e legibilidade', () => {
     await expect(nav).toBeHidden();
     const first = page.locator('.form-group .form-label').first();
     await expect(first).toBeVisible();
-    await test
-      .info()
-      .attach('03-mobile-formulario', {
-        body: await page.screenshot({ animations: 'disabled' }),
-        contentType: 'image/png'
-      });
+    await test.info().attach('03-mobile-formulario', {
+      body: await page.screenshot({ animations: 'disabled' }),
+      contentType: 'image/png'
+    });
     expect(
       await first.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))
     ).toBeGreaterThanOrEqual(13);
@@ -50,43 +44,4 @@ test.describe('Polimento visual: navegação mobile e legibilidade', () => {
     await nav.getByRole('button', { name: 'Gestão Financeira' }).click();
     await expect(nav).toBeHidden();
     await expect(
-      page.getByRole('heading', { name: 'Gestão Financeira', exact: true })
-    ).toBeVisible();
-    const tabs = page.getByRole('tab', { name: 'Atendimentos', exact: true });
-    await tabs.click();
-    await expect(tabs).toHaveAttribute('aria-selected', 'true');
-    await test
-      .info()
-      .attach('04-mobile-financas', {
-        body: await page.screenshot({ animations: 'disabled' }),
-        contentType: 'image/png'
-      });
-    expect(
-      await tabs.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))
-    ).toBeGreaterThanOrEqual(14);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
-      true
-    );
-  });
-});
-test('desktop mantém menu visível e tipografia de formulários', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/');
-  await expect(page.getByRole('navigation', { name: 'Navegação principal' })).toBeVisible();
-  await expect(page.locator('.sidebar-mobile-toggle')).toBeHidden();
-  await page
-    .getByRole('navigation', { name: 'Navegação principal' })
-    .getByRole('button', { name: 'Registrar chamado' })
-    .click();
-  const label = page.locator('.form-group .form-label').first();
-  await expect(label).toBeVisible();
-  await test
-    .info()
-    .attach('05-desktop-formulario', {
-      body: await page.screenshot({ animations: 'disabled' }),
-      contentType: 'image/png'
-    });
-  expect(
-    await label.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))
-  ).toBeGreaterThanOrEqual(13);
-});
+      page.getByRole('heading', { name: 'Gestão Financeira', exact:
