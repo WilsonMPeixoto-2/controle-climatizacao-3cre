@@ -77,6 +77,8 @@ test('sair do painel durante o zoom do mapa não deixa callbacks em uma tela rem
   // Leaflet agenda o fim do zoom em 250 ms; observar esse prazo detecta o callback órfão.
   await page.waitForTimeout(350);
   expect(errors).toEqual([]);
+  // Em viewport móvel, a navegação está recolhida. Abrir o menu antes de voltar.
+  await page.getByRole('button', { name: 'Abrir menu de navegação' }).click();
   await nav(page, 'Painel Executivo').click();
   await expect(page.locator('.leaflet-control-zoom-in')).toBeVisible();
 });
