@@ -44,4 +44,60 @@ test.describe('Polimento visual: navegação mobile e legibilidade', () => {
     await nav.getByRole('button', { name: 'Gestão Financeira' }).click();
     await expect(nav).toBeHidden();
     await expect(
-      page.getByRole('heading', { name: 'Gestão Financeira', exact:
+      page.getByRole('heading', { name: 'Gestão Financeira', exact: true })
+    ).toBeVisible();
+    const tabs = page.getByRole('tab', { name: 'Atendimentos', exact: true });
+    await tabs.click();
+    await expect(tabs).toHaveAttribute('aria-selected', 'true');
+    await test.info().attach('04-mobile-financas', {
+      body: await page.screenshot({ animations: 'disabled' }),
+      contentType: 'image/png'
+    });
+    expect(
+      await tabs.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))
+    ).toBeGreaterThanOrEqual(14);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true
+    );
+  });
+});
+test('desktop mantém menu visível e tipografia de formulários', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await expect(page.getByRole('navigation', { name: 'Navegação principal' })).toBeVisible();
+  await expect(page.locator('.sidebar-mobile-toggle')).toBeHidden();
+  await page
+    .getByRole('navigation', { name: 'Navegação principal' })
+    .getByRole('button', { name: 'Registrar chamado' })
+    .click();
+  const label = page.locator('.form-group .form-label').first();
+  await expect(label).toBeVisible();
+  await test.info().attach('05-desktop-formulario', {
+    body: await page.screenshot({ animations: 'disabled' }),
+    contentType: 'image/png'
+  });
+  expect(
+    await label.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))
+  ).toBeGreaterThanOrEqual(13);
+});
+
+test('4K preserva ampliação tipográfica dos rótulos', async ({ page }) => {
+  await page.setViewportSize({ width: 2560, height: 1440 });
+  await page.goto('/');
+  await page
+    .getByRole('navigation', { name: 'Navegação principal' })
+    .getByRole('button', { name: 'Registrar chamado' })
+    .click();
+  const label = page.locator('.form-label').first();
+  await expect(label).toBeVisible();
+  expect(
+    await label.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))
+  ).toBeGreaterThanOrEqual(15);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await test
+    .info()
+    .attach('06-formulario-4k', {
+      body: await page.screenshot({ animations: 'disabled' }),
+      contentType: 'image/png'
+    });
+});
