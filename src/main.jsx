@@ -30,6 +30,9 @@ import App from './App.jsx';
 import ClimateSurveyPage from './components/ClimateSurveyPage.jsx';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 
+// Consolidação tipográfica e mobile, aplicada por último para preservar a base.
+import './styles/visual-polish-2026.css';
+
 
 const surveyDesignation = new URLSearchParams(window.location.search).get('levantamento');
 
