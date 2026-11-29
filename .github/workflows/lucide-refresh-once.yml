@@ -1,0 +1,63 @@
+name: One-time lucide refresh (isolated)
+
+on:
+  push:
+    branches: [chore/lucide-1-84-real-use-20261129]
+    paths:
+      - '.github/workflows/lucide-refresh-once.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    if: github.repository == 'WilsonMPeixoto-2/controle-climatizacao-3cre'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: chore/lucide-1-84-real-use-20261129
+          persist-credentials: true
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install reproducible existing tree
+        run: npm ci --no-audit --no-fund
+      - name: Upgrade only lucide-react (safe minor)
+        run: |
+          set -euo pipefail
+          npm install lucide-react@1.84.0 --save --save-prefix='^' --no-audit --no-fund
+          npm ls lucide-react --depth=0
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          const m=JSON.parse(fs.readFileSync('package.json','utf8'));
+          const lock=JSON.parse(fs.readFileSync('package-lock.json','utf8'));
+          assert.equal(m.dependencies['lucide-react'],'^1.84.0');
+          assert.equal(lock.packages['node_modules/lucide-react'].version,'1.84.0');
+          const icons=await import('lucide-react');
+          assert.equal(typeof icons.LayoutDashboard,'object');
+          assert.equal(typeof icons.CalendarDays,'object');
+          assert.equal(typeof icons.Wallet,'object');
+          const count=Object.keys(icons).length;
+          console.log('LUCIDE_EXPORTS_VERIFIED='+count);
+          NODE
+          npm audit --audit-level=moderate
+      - name: Verify build with real icon imports
+        run: npm run build
+      - name: Confirm only dependency files changed
+        run: |
+          set -euo pipefail
+          git diff --check
+          git diff --name-only | sort
+          test "$(git diff --name-only | sort)" = "$(printf '%s\n' package-lock.json package.json | sort)"
+      - name: Commit verified package and lockfile
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- package.json package-lock.json
+          git commit -m 'chore(deps): update lucide-react to 1.84.0 with validated lockfile'
+          git push origin HEAD:chore/lucide-1-84-real-use-20261129
