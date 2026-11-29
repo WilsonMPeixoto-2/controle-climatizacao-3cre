@@ -1,0 +1,66 @@
+name: Safe dependency refresh (controlled branch)
+
+on:
+  push:
+    branches: [chore/deps-safe-20261129]
+    paths:
+      - '.github/workflows/dependency-refresh.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gop-safe-deps-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.repository == 'WilsonMPeixoto-2/controle-climatizacao-3cre'
+    name: Atualizar versões compatíveis e verificar
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout da branch autorizada
+        uses: actions/checkout@v6
+        with:
+          ref: chore/deps-safe-20261129
+          persist-credentials: true
+
+      - name: Node.js 24 (ambiente atual de produção)
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar versões originais
+        run: npm ci --no-fund --no-audit
+
+      - name: Atualizar e verificar somente versões principais compatíveis
+        env:
+          CI: 'true'
+        run: node scripts/refresh-safe-dependencies.mjs
+
+      - name: Conferir arquivos antes de registrar
+        shell: bash
+        run: |
+          set -euo pipefail
+          git status --short
+          git diff --check
+          if [[ -e .env.production || -e .env.local ]]; then
+            echo "::error::O fluxo não pode gerar arquivos secretos."
+            exit 1
+          fi
+
+      - name: Salvar versões testadas no ramo de manutenção
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- package.json package-lock.json docs/engineering/DEPENDENCIAS_2026-11-29.md
+          if git diff --cached --quiet; then
+            echo "Nenhuma mudança compatível foi necessária."
+          else
+            git commit -m "chore(deps): atualizar versões compatíveis, lockfile e auditoria 2026-11-29"
+            git push origin HEAD:chore/deps-safe-20261129
+          fi
