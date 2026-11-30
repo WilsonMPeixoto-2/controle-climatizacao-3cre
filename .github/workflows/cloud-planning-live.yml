@@ -25,7 +25,7 @@ jobs:
     timeout-minutes: 12
     steps:
       - name: Usar somente a revisão consolidada
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Node.js 24
