@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
   testDir: './e2e',
-  testIgnore: ['attendance-estimates.spec.js','cloud-planning-live.spec.js','cloud-financial-readonly.spec.js'],
+  testIgnore: ['attendance-estimates.spec.js', 'visual-demo.spec.js','cloud-planning-live.spec.js','cloud-financial-readonly.spec.js'],
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,

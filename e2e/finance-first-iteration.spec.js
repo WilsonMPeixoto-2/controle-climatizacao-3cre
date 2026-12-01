@@ -33,6 +33,15 @@ async function seed(page, theme = 'light', data = { schools, tickets }) {
   await page.goto('/');
 }
 const nav = (page, name) => page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button', { name, exact: true });
+async function clickNav(page, name) {
+  // No celular, abrir o menu antes de usar um destino; desktop permanece igual.
+  const panel = page.getByRole('navigation', { name: 'Navegação principal' });
+  if (!(await panel.isVisible())) {
+    await page.getByRole('button', { name: 'Abrir menu de navegação' }).click();
+  }
+  await nav(page, name).click();
+}
+
 const attendanceTab = page => page.getByRole('tab', { name: 'Atendimentos', exact: true });
 async function openConsultation(page, name) {
   await attendanceTab(page).click();
@@ -43,12 +52,12 @@ async function openConsultation(page, name) {
 }
 
 async function finance(page, section = 'Programação de visitas') {
-  await nav(page, 'Gestão Financeira').click();
+  await clickNav(page, 'Gestão Financeira');
   await expect(page.getByRole('heading', { name: 'Gestão Financeira', exact: true })).toBeVisible();
   if (section) await openConsultation(page, section);
 }
 async function chooseSchool(page) {
-  await nav(page, 'Consulta por Escola').click();
+  await clickNav(page, 'Consulta por Escola');
   await page.getByPlaceholder('Nome ou designação...').fill('900001');
   await page.locator('.suggestion-item').filter({ hasText: 'Unidade de teste visual A' }).click();
 }
@@ -77,7 +86,8 @@ test('sair do painel durante o zoom do mapa não deixa callbacks em uma tela rem
   // Leaflet agenda o fim do zoom em 250 ms; observar esse prazo detecta o callback órfão.
   await page.waitForTimeout(350);
   expect(errors).toEqual([]);
-  await nav(page, 'Painel Executivo').click();
+  // Em viewport móvel, a navegação está recolhida. Abrir o menu antes de voltar.
+  await clickNav(page, 'Painel Executivo');
   await expect(page.locator('.leaflet-control-zoom-in')).toBeVisible();
 });
 
@@ -199,11 +209,11 @@ test('mantém navegação histórica e contexto escolar sem inventário financei
   await seed(page);
   await finance(page);
   for (const name of ['Painel Executivo', 'Lista de chamados', 'Consulta por Escola', 'Registrar chamado', 'Comunicações']) {
-    await nav(page, name).click();
+    await clickNav(page, name);
     await expect(nav(page, name)).toHaveAttribute('aria-current', 'page');
   }
   page.once('dialog', dialog => dialog.accept('GOP-ADMIN-3CRE'));
-  await nav(page, 'Administração dos Dados').click();
+  await clickNav(page, 'Administração dos Dados');
   await expect(nav(page, 'Administração dos Dados')).toHaveAttribute('aria-current', 'page');
   await chooseSchool(page);
   const summary = page.getByRole('region', { name: 'Contexto financeiro da escola' });
@@ -220,7 +230,7 @@ test('mantém navegação histórica e contexto escolar sem inventário financei
 
 test('registro continua possível sem tipo conhecido, BTUs ou tabela de preços', async ({ page }) => {
   await seed(page);
-  await nav(page, 'Registrar chamado').click();
+  await clickNav(page, 'Registrar chamado');
   await page.getByLabel('Buscar Escola por Nome / Designação *').fill('900001');
   await page.locator('.suggestion-item').filter({ hasText: 'Unidade de teste visual A' }).click();
   await page.locator('#new-ticket-local').fill('Sala de teste sem inventário');
@@ -342,7 +352,7 @@ for (const theme of ['light', 'dark']) {
       await chooseSchool(page);
       await page.getByRole('region', { name: 'Contexto financeiro da escola' }).scrollIntoViewIfNeeded();
       await capture('school-context');
-      await nav(page, 'Registrar chamado').click();
+      await clickNav(page, 'Registrar chamado');
       await page.locator('#new-ticket-tipo').selectOption('Manutenção Corretiva');
       await page.getByLabel('BTU Existente', { exact: true }).fill('12000');
       await page.locator('.finance-reference summary').click();
@@ -767,7 +777,7 @@ test('E3 regressão: voltar durante gravação pendente recebe o novo snapshot s
   try {
     await board.getByRole('button', { name: 'Salvar alterações', exact: true }).click();
     await expect(board.getByRole('button', { name: 'Salvando…', exact: true })).toBeDisabled();
-    await nav(page, 'Lista de chamados').click();
+    await clickNav(page, 'Lista de chamados');
     await finance(page);
     await board.locator('#visit-board-month').fill('2026-10');
     await expect(board.locator('.visit-board-date strong')).toHaveText('12');
@@ -798,7 +808,7 @@ test('E3 regressão: novo snapshot preserva formulário aberto após voltar à p
   try {
     await board.getByRole('button', { name: 'Salvar alterações', exact: true }).click();
     await expect(board.getByRole('button', { name: 'Salvando…', exact: true })).toBeDisabled();
-    await nav(page, 'Lista de chamados').click();
+    await clickNav(page, 'Lista de chamados');
     await finance(page);
     await board.getByRole('button', { name: 'Programar visita', exact: true }).click();
     await board.locator('#visit-school').selectOption('900002');

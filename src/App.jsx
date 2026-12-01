@@ -40,7 +40,8 @@ import {
   CheckCircle2,
   Settings,
   ChevronRight,
-  ChevronDown
+  ChevronDown,
+  Menu
 } from 'lucide-react';
 import dbData from './data/db.json';
 import logoTerceiraCre from './assets/logoTerceiraCre.js';
@@ -303,6 +304,7 @@ export default function App() {
       return 'dashboard';
     }
   });
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [tickets, setTickets] = useState(() => {
     try {
       const saved = localStorage.getItem('gop_tickets');
@@ -1953,7 +1955,27 @@ export default function App() {
           </div>
         </div>
 
-        <nav className="sidebar-navigation" aria-label="Navegação principal" style={{ flex: 1 }}>
+        <button
+          type="button"
+          className="sidebar-mobile-toggle"
+          aria-expanded={mobileNavOpen}
+          aria-controls="gop-primary-navigation"
+          aria-label={mobileNavOpen ? 'Fechar menu de navegação' : 'Abrir menu de navegação'}
+          onClick={() => setMobileNavOpen(open => !open)}
+        >
+          <Menu size={18} aria-hidden="true" />
+          <span className="sidebar-mobile-label">Menu</span>
+          <span className="sidebar-mobile-current">{TAB_TITLES[currentTab] || 'Navegação'}</span>
+          <ChevronDown size={16} className={mobileNavOpen ? 'is-rotated' : ''} aria-hidden="true" />
+        </button>
+
+        <nav
+          id="gop-primary-navigation"
+          className={`sidebar-navigation ${mobileNavOpen ? 'is-mobile-open' : ''}`}
+          aria-label="Navegação principal"
+          onClickCapture={() => setMobileNavOpen(false)}
+          style={{ flex: 1 }}
+        >
           <div className="sidebar-nav-label">Navegação</div>
           <ul className="sidebar-menu">
             <li>
