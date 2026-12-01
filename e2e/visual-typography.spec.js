@@ -101,3 +101,14 @@ test('4K preserva ampliação tipográfica dos rótulos', async ({ page }) => {
       contentType: 'image/png'
     });
 });
+
+test('orçamento preventivo exibe valores nas barras e o layout permanece legível em 4K UHD', async ({ page }) => {
+  await page.setViewportSize({ width: 3840, height: 2160 });
+  await page.goto('/');
+  await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('button', { name: 'Gestão Financeira' }).click();
+  const chart = page.getByRole('img', { name: /Distribuição do orçamento preventivo/ });
+  await expect(chart).toBeVisible();
+  await expect(chart.locator('.finance-evidence-month-value')).toHaveCount(6);
+  await expect(chart.locator('.finance-evidence-month-value').first()).toContainText('R$');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});

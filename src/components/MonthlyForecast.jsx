@@ -16,6 +16,15 @@ function amount(value, overflow) {
   return value === null ? 'Não informado' : formatMoneyUnits4(value);
 }
 
+const compactMoney = new Intl.NumberFormat('pt-BR', {
+  style: 'currency', currency: 'BRL', notation: 'compact', maximumFractionDigits: 1
+});
+
+function compactPeriodValue(period, nature) {
+  const value = period[nature + 'Units4'];
+  return value === null || period.overflowByNature[nature] ? '—' : compactMoney.format(value / 10000);
+}
+
 function periodValue(period, nature) {
   return amount(period[nature + 'Units4'], period.overflowByNature[nature]);
 }
@@ -26,6 +35,7 @@ export default function MonthlyForecast({ forecast, schools, connection, onExplo
   const schoolsById = new Map(schools.map(school => [String(school.designacao), school.unidade_escolar]));
   const schoolTotals = useMemo(() => buildSchoolForecast(selected), [selected]);
   const composition = useMemo(() => buildCoverageComposition(selected), [selected]);
+  const coveredShare = composition ? Math.round((composition.totalUnits4 - composition.segments[2].units4) / composition.totalUnits4 * 100) : null;
   const ranked = schoolTotals
     .filter(school => school[ranking + 'Units4'] > 0 ||
       (ranking === 'pending' && school.coveragePendingCount > 0) || school.overflowByNature[ranking])
@@ -94,11 +104,15 @@ export default function MonthlyForecast({ forecast, schools, connection, onExplo
                       aria-current={selected.month === item.month ? 'date' : undefined}
                       aria-label={'Ver atendimentos de ' + description} title={description}
                       onClick={() => onExplore({ month: item.month })}>
+                      <span className="forecast-month-values" aria-hidden="true">
+                        <span className="is-nominal">{compactPeriodValue(item, 'nominal')}</span>
+                        <span className="is-additional">{compactPeriodValue(item, 'additional')}</span>
+                      </span>
                       <span className="forecast-bar-track" aria-hidden="true">
                         {['nominal', 'additional'].map(nature => {
                           const value = item[nature + 'Units4'];
                           return <span key={nature} className={'forecast-bar is-' + nature}
-                            style={{ height: value === null || item.recordCount === 0 ? 0 : value === 0 ? '2px' : (value / peak) * 100 + '%' }} />;
+                            style={{ height: value === null || item.recordCount === 0 || value === 0 ? 0 : (value / peak) * 100 + '%' }} />;
                         })}
                       </span>
                       <span className="forecast-month-label">{item.month.slice(5)}/{item.month.slice(2, 4)}</span>
@@ -147,8 +161,8 @@ export default function MonthlyForecast({ forecast, schools, connection, onExplo
             </div>
             {composition ? (
               <div className="forecast-composition-content">
-                <div className="forecast-donut" aria-label={'Distribuição da referência nominal: ' + composition.segments.map(part => part.label + ' ' + part.percent + '%').join(', ')}>
-                  <svg viewBox="0 0 100 100" role="img" aria-label="Gráfico circular da composição por cobertura">
+                <div className="forecast-donut">
+                  <svg viewBox="0 0 100 100" role="img" aria-label={'Gráfico circular da composição por cobertura: ' + composition.segments.map(part => part.label + ' ' + part.percent + '%').join(', ') + '. Cobertura informada: ' + coveredShare + '% da referência nominal'}>
                     <circle className="forecast-donut-track" cx="50" cy="50" r="37" fill="none" strokeWidth="12" />
                     {composition.segments.reduce((parts, part) => {
                       const previous = parts.length ? parts.at(-1).offset + parts.at(-1).fraction : 0;
@@ -165,8 +179,8 @@ export default function MonthlyForecast({ forecast, schools, connection, onExplo
                     ))}
                   </svg>
                   <div className="forecast-donut-center" aria-hidden="true">
-                    <strong className="tabular">{composition.segments.filter(part => part.units4 > 0).length}</strong>
-                    <span>parcelas</span>
+                    <strong className="tabular">{coveredShare}%</strong>
+                    <span>cobertura informada</span>
                   </div>
                 </div>
                 <div className="forecast-composition-breakdown">

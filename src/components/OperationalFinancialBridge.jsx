@@ -14,6 +14,10 @@ const money = value => new Intl.NumberFormat('pt-BR', {
   style: 'currency', currency: 'BRL', minimumFractionDigits: 2, maximumFractionDigits: 2
 }).format(value / 10000);
 
+const compactMoney = new Intl.NumberFormat('pt-BR', {
+  style: 'currency', currency: 'BRL', notation: 'compact', maximumFractionDigits: 1
+});
+
 export default function OperationalFinancialBridge({
   tickets, attendances, schools = [], selectedSchoolId = '', onOpenTicket, onStartAttendance
 }) {
@@ -58,7 +62,8 @@ export default function OperationalFinancialBridge({
             aria-label={'Distribuição do orçamento preventivo por mês relativo do primeiro ciclo: ' +
               planned.byMonth.map(x => 'Mês ' + x.month + ': ' + money(x.budgetUnits4)).join('; ')}>
             {planned.byMonth.map(row => (
-              <div className="finance-evidence-month" key={row.month}>
+              <div className="finance-evidence-month" key={row.month} title={'Mês ' + row.month + ': ' + money(row.budgetUnits4)}>
+                <span className="finance-evidence-month-value tabular">{compactMoney.format(row.budgetUnits4 / 10000)}</span>
                 <span className="finance-evidence-month-bar"><i
                   style={{ height: (row.budgetUnits4 ? Math.max(4, 100 * row.budgetUnits4 / maxBudget) : 0) + '%' }}
                   aria-hidden="true" /></span>
@@ -83,6 +88,15 @@ export default function OperationalFinancialBridge({
             <span><b className="tabular">{linked.withoutFinancialRecord}</b> sem estimativa vinculada</span>
             <span><b className="tabular">{linked.identifiableUnitPrices}</b> referências unitárias calculáveis</span>
           </div>
+          {linked.totalTickets > 0 && (
+            <div className="finance-link-distribution" role="img" aria-label={linked.linked + ' com estimativa vinculada; ' + linked.withoutFinancialRecord + ' sem estimativa vinculada'}>
+              <span className="finance-link-track" aria-hidden="true">
+                <i className="is-linked" style={{ flexGrow: linked.linked }} />
+                <i className="is-unlinked" style={{ flexGrow: linked.withoutFinancialRecord }} />
+              </span>
+              <span className="finance-link-legend" aria-hidden="true"><span><i /> Com estimativa</span><span><i /> Sem estimativa</span></span>
+            </div>
+          )}
           <p className="finance-evidence-note">Solicitações de instalação/substituição não recebem automaticamente o preço de manutenção. Tipo, quantidade e escopo precisam ser confirmados antes de gerar orçamento.</p>
           {visibleTickets.length ? (
             <ul className="finance-evidence-ticket-list">
