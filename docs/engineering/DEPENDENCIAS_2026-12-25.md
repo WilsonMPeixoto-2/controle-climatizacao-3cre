@@ -31,3 +31,7 @@ Todos os 27 pacotes diretos ficaram com sua versão máxima compatível com a ge
 - Download do Chromium padrão do Playwright foi recusado (HTTP 403) no ambiente local. Homologação dos testes de navegador e regras/persistência no CI ainda necessária, independentemente de validação local complementar.
 
 Nenhum arquivo funcional, regra Firestore, dado institucional, configuração de implantação ou PR anterior foi alterado. O gate de merge/deploy continua sujeito à aprovação do responsável após CI e evidências.
+
+## CI inicial e correção do teste dependente do calendário
+
+Run [51850628811](https://github.com/WilsonMPeixoto-2/controle-climatizacao-3cre/actions/runs/51850628811): três dos quatro jobs aprovados (lint/unit/build, Firestore, 13/13 fluxos financeiros); Playwright geral 58/59. O único teste E3 falhou na linha 473, após voltar da consulta de escola, esperando a execução de novembro de 2026 em uma tela sem registro no mês corrente de dezembro. O PR anterior #55 já reproduziu a mesma mensagem, linha e contagem 58/59 no [run 50798964774](https://github.com/WilsonMPeixoto-2/controle-climatizacao-3cre/actions/runs/50798964774) de 21/12. O código inalterado do componente inicia o seletor com `useState(monthNow)` a cada remontagem; portanto, o teste precisa selecionar novembro explicitamente após navegação e recarga. A segunda alteração corrige somente o roteiro do teste, preservando todas as asserções anteriores e acrescentando igualdade do rascunho revisado e presença da execução antes/depois do reload. Nenhuma alteração funcional.
