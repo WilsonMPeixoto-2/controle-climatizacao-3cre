@@ -470,7 +470,12 @@ test('E3: programação local por escola permite salvar, reprogramar e informar 
   await expect(schoolSummary).toContainText('Rascunho somente neste dispositivo');
   await schoolSummary.getByRole('button', { name: 'Consultar Gestão Financeira' }).click();
   await openConsultation(page, 'Programação de visitas');
+  // A tela inicia no mês atual ao remontar: abra a competência da fixture.
+  // O registro deve persistir independentemente do mês do calendário do CI.
+  await board.locator('#visit-board-month').fill('2026-11');
+  await expect(board.locator('#visit-board-month')).toHaveValue('2026-11');
   await expect(board).toContainText('Execução informada em 06/11/2026');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('gop_clima_programacao_rascunho_v1')))).toEqual(revised);
 
   await board.locator('#visit-board-month').fill('2026-10');
   await expect(board).toContainText('1 visita(s) reprogramada(s) para outro mês');
@@ -478,7 +483,11 @@ test('E3: programação local por escola permite salvar, reprogramar e informar 
   await board.getByRole('button', { name: 'Baixar cópia de segurança' }).click();
   await page.reload();
   await openConsultation(page, 'Programação de visitas');
+  await board.locator('#visit-board-month').fill('2026-11');
+  await expect(board.locator('#visit-board-month')).toHaveValue('2026-11');
   await expect(board.locator('.visit-board-summary > div:nth-child(2) strong')).toHaveText('1');
+  await expect(board).toContainText('Execução informada em 06/11/2026');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('gop_clima_programacao_rascunho_v1')))).toEqual(revised);
   expect(await page.evaluate(() => localStorage.getItem('gop_tickets'))).toBe(beforeTickets);
 });
 
